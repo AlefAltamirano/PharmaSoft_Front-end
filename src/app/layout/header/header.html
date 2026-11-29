@@ -5,5 +5,12 @@
     <a routerLink="/inicio">Inicio</a>
     <a href="http://localhost:8080/swagger-ui.html" target="_blank" rel="noopener">API</a>
   </nav>
-  <span class="usuario">Invitado</span>
+  @if (auth.sesion(); as sesion) {
+    <span class="usuario">
+      {{ sesion.nombreCompleto || sesion.username }} · {{ sesion.roles.join(', ') }}
+      · Expira {{ sesion.expiraEn | date: 'HH:mm' }}
+    </span>
+    <a routerLink="/mi-cuenta" class="enlace-cuenta">Mi cuenta</a>
+    <button type="button" class="btn-salir" (click)="cerrarSesion()">Cerrar sesión</button>
+  }
 </header>

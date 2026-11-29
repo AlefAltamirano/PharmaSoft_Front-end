@@ -1,0 +1,68 @@
+<section class="page">
+  <header class="page-header">
+    <h2>Productos - Catálogo actualizado</h2>
+    <a *appSiPermiso="'CATALOGO_ESCRIBIR'" routerLink="nuevo" class="btn btn-primary">+ Nuevo producto</a>
+  </header>
+
+  <div class="filtros">
+    <label>
+      Categoría
+      <select class="input" [value]="categoriaId()||''" (change)="filtrarPorCategoria($event)">
+        <option value="">Todas las categorías</option>
+        @for (c of categorias(); track c.id) {
+          <option [value]="c.id">{{ c.nombre }}</option>
+        }
+      </select>
+    </label>
+
+
+  </div>
+
+  @if (error()) {
+    <div class="alerta">{{ error() }}</div>
+  }
+
+  @if (cargando() && !resultado()) {
+    <p>Cargando productos...</p>
+  } @else {
+    <table class="tabla" data-testid="tabla-productos">
+      <thead>
+        <tr>
+          <th><button type="button" class="orden" (click)="ordenar('id')">ID ↕</button></th>
+          <th><button type="button" class="orden" (click)="ordenar('nombre')">Nombre ↕</button></th>
+          <th>Categoría</th>
+          <th><button type="button" class="orden" (click)="ordenar('precio')">Precio ↕</button></th>
+          <th><button type="button" class="orden" (click)="ordenar('stock')">Stock ↕</button></th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of productos(); track p.id) {
+          <tr>
+            <td>{{ p.id }}</td>
+            <td>{{ p.nombre }}</td>
+            <td><span class="chip">{{ p.categoriaNombre }}</span></td>
+            <td>{{ p.precio | currency:'PEN':'S/' }}</td>
+            <td>{{ p.stock }}</td>
+            <td>
+              <span class="badge" [class.inactivo]="!p.estado">
+                {{ p.estado ? 'Activo' : 'Inactivo' }}
+              </span>
+            </td>
+            <td class="acciones">
+              <a *appSiPermiso="'CATALOGO_ESCRIBIR'" [routerLink]="[p.id, 'editar']" class="btn">Editar</a>
+              <button *appSiPermiso="'CATALOGO_ESCRIBIR'" type="button" class="btn btn-peligro" [disabled]="!p.estado" (click)="darDeBaja(p)">
+                Dar de baja
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="vacio">No hay productos para mostrar.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    @if(resultado();as r){<app-paginador [pagina]="r.pagina" [tamanio]="r.tamanio" [totalPaginas]="r.totalPaginas" [totalElementos]="r.totalElementos" (cambioPagina)="irA($event)" (cambioTamanio)="cambiarTamanio($event)"/>}
+  }
+</section>
